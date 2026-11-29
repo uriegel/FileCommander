@@ -1,9 +1,9 @@
-import { MeasureRowItemEventDetail, VirtualTable } from 'virtual-table-component'
+import { ColumnWidthChangeCallback, MeasureRowItemEventDetail, SortCallback, SortOptions, VirtualTable } from 'virtual-table-component'
 import { Item, ItemMapItem } from './item'
 
 const tableView = document.getElementById("virtual-table") as VirtualTable<Item>
 const fill = document.getElementById("fill")
-const restriction = document.getElementById("restriction")
+const restriction = document.getElementById("restriction") as HTMLInputElement
 tableView.setStylesheet("styles/tableview.css")
 tableView.setOnColumnWidthChange(onColumnWidthChange)
 tableView.setOnSort(onSort)
@@ -333,7 +333,7 @@ function checkColumns(columns) {
     }
 }
 
-function onColumnWidthChange(cols) {
+function onColumnWidthChange(cols: number[]) {
     console.log("On width change", cols)
     localStorage.setItem(`columnWidths-${colId}`, JSON.stringify(cols))
 }
@@ -362,7 +362,7 @@ function stopRestriction() {
     }
 }
 
-async function onSort(e) {
+async function onSort(e: SortOptions) {
     stopRestriction()
     const response = await fetch(`request/sort?column=${e.index}&descending=${e.descending}${e.subColumn ? "&subcolumn=true" : ""}&pos=${tableView.getPosition()}`)
     const res = await response.json()
@@ -544,19 +544,20 @@ function getSelectedItems() {
     let selectedItems = unrestrictedItems ?
         tableViewItems
             .map(n => itemsMap.get(n.text)) 
-            .map(n => n.item.selected ? n.idx : -1)
+            .map(n => n?.item.selected ? n.idx : -1)
             .filter(n => n != -1)
         : tableViewItems
             .map((n, i) => n.selected ? i : -1)
             .filter(n => n != -1)
     return selectedItems = selectedItems.length > 0
         ? selectedItems
-        : pos > 0 && (unrestrictedItems ? itemsMap.get(pos)?.isSelectable : tableViewItems[pos].isSelectable)
+        // TODO : pos > 0 && (unrestrictedItems ? itemsMap.get(pos)?.isSelectable : tableViewItems[pos].isSelectable)
+        : pos > 0 && (unrestrictedItems ? unrestrictedItems[pos].isSelectable : tableViewItems[pos].isSelectable)
         ? [pos]
         : []
 }
 
-function onDragStart(evt) {
+function onDragStart(evt: DragEvent) {
     evt.preventDefault()
     const itemIndexes = getSelectedItems()
     if (itemIndexes.length == 0)
@@ -567,7 +568,7 @@ function onDragStart(evt) {
     })
 }
 
-var colId
+var colId: number
 var itemsMap: Map<string, ItemMapItem>
 var columnCount = 0
 var unrestrictedItems: Item[] | undefined
