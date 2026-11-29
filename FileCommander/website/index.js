@@ -1,4 +1,4 @@
-﻿import './virtualtable/index.js'
+﻿import './virtualtable/virtual-table.js'
 
 const tableView = document.getElementById("virtual-table")
 const fill = document.getElementById("fill")

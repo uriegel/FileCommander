@@ -194,6 +194,7 @@ public sealed partial class VirtualTable : UserControl
                 {
                     var query = MakeQuery(args.Request.Uri);
                     OnTab?.Invoke(query.TryGetValue("shift", out _));
+                    SendResult(args, new ProcessResult());
                     break;
                 }
             case "changePath":
