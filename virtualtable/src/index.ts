@@ -1,5 +1,8 @@
 import { ColumnWidthChangeCallback, MeasureRowItemEventDetail, SortCallback, SortOptions, VirtualTable } from 'virtual-table-component'
 import { Item, ItemMapItem } from './item'
+import { Columns } from './Columns'
+import { ItemsResult } from './requests'
+import { FileChanges } from './FileChanges'
 
 const tableView = document.getElementById("virtual-table") as VirtualTable<Item>
 const fill = document.getElementById("fill")
@@ -223,7 +226,7 @@ document.addEventListener("keydown", evt => onKeyDown(evt))
 
 init()
 
-async function onEvent(evt) {
+async function onEvent(evt: Event) {
     console.log("Event", evt)
     if (evt.refresh) {
         stopRestriction() 
@@ -313,18 +316,18 @@ async function onEvent(evt) {
 }
 
 async function init() {
-    window.chrome.webview.addEventListener('message', event => onEvent(event.data))
+    chrome.webview.addEventListener('message', event => onEvent(event.data))
     const response = await fetch("request/init")
-    const itemsResult = await response.json()
+    const itemsResult = await response.json() as ItemsResult
     checkColumns(itemsResult.columns)
     setItems(itemsResult.items)
     tableView.setPosition(itemsResult.pos)
 }
 
-function checkColumns(columns) {
+function checkColumns(columns: Columns) {
     if (columns) {
         colId = columns.id
-        allowDrop = columns.allowDrop
+        allowDrop = columns.allowDrop == true
         columnCount = columns.values.length
         tableView.setColumns(columns.values)
         const widthsStr = localStorage.getItem(`columnWidths-${colId}`)
@@ -397,7 +400,7 @@ async function detectChanges() {
     while (!changeDetectionCancellation)
     { 
         const response = await fetch("request/getFileChanges")
-        const res = await response.json()
+        const res = await response.json() as FileChanges
         console.log("Changes", res)
         if (res.changes == undefined)
             break
@@ -412,12 +415,12 @@ async function detectChanges() {
             } else if (n.deleted) {
                 if (!unrestrictedItems) {
                     let items = tableView.getItems()
-                    items = items.filter((_, i) => i != n.deleted.position)
+                    items = items.filter((_, i) => i != n.deleted?.position)
                     tableView.setItems(items, true)
                     itemsMap = createItemsMap(items)
                     tableView.setPosition(n.deleted.selection)
                 } else {
-                    unrestrictedItems = unrestrictedItems.filter((_, i) => i != n.deleted.position)
+                    unrestrictedItems = unrestrictedItems.filter((_, i) => i != n.deleted?.position)
                     itemsMap = createItemsMap(unrestrictedItems)
                 }
             } else if (n.created) {
@@ -434,13 +437,13 @@ async function detectChanges() {
             } else if (n.renamed) {
                 if (!unrestrictedItems) {
                     let items = tableView.getItems()
-                    items = items.filter((_, i) => i != n.renamed.oldPosition)
+                    items = items.filter((_, i) => i != n.renamed?.oldPosition)
                     items = [...items.slice(0, n.renamed.position), n.renamed.item, ...items.slice(n.renamed.position)]
                     tableView.setItems(items, true)
                     itemsMap = createItemsMap(items)
                     tableView.setPosition(n.renamed.selection)
                 } else {
-                    unrestrictedItems = unrestrictedItems.filter((_, i) => i != n.renamed.oldPosition)
+                    unrestrictedItems = unrestrictedItems.filter((_, i) => i != n.renamed?.oldPosition)
                     unrestrictedItems = [...unrestrictedItems.slice(0, n.renamed.position), n.renamed.item, ...unrestrictedItems.slice(n.renamed.position)]
                     itemsMap = createItemsMap(unrestrictedItems)
                 }
@@ -568,7 +571,7 @@ function onDragStart(evt: DragEvent) {
     })
 }
 
-var colId: number
+var colId: string
 var itemsMap: Map<string, ItemMapItem>
 var columnCount = 0
 var unrestrictedItems: Item[] | undefined
