@@ -149,11 +149,8 @@
 		<EmbeddedResource Include="website/styles/themes/*.css">
 			<LogicalName>$([System.String]::new('%(RelativeDir)').SubString(8).Replace('\','/'))%(FileName)%(Extension)</LogicalName>
 		</EmbeddedResource>
-		<EmbeddedResource Include="website/*.js">
-			<LogicalName>$([System.String]::new('%(RelativeDir)').SubString(8).Replace('\','/'))%(FileName)%(Extension)</LogicalName>
-		</EmbeddedResource>
-		<EmbeddedResource Include="website/virtualtable/*.js">
-			<LogicalName>$([System.String]::new('%(RelativeDir)').SubString(8).Replace('\','/'))%(FileName)%(Extension)</LogicalName>
+		<EmbeddedResource Include="../virtualtable/dist/virtualtable.js">
+			<LogicalName>index.js</LogicalName>
 		</EmbeddedResource>
 	</ItemGroup>
 

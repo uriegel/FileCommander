@@ -1,4 +1,5 @@
-import { ColumnWidthChangeCallback, MeasureRowItemEventDetail, SortCallback, SortOptions, VirtualTable } from 'virtual-table-component'
+import 'virtual-table-component'
+import { SortOptions, VirtualTable } from 'virtual-table-component'
 import { Item, ItemMapItem } from './item'
 import { Columns } from './Columns'
 import { ItemsResult } from './requests'
